@@ -7,6 +7,7 @@ import torch
 from Algorithms.FedAvg.trainFedAvg import FedAvg
 from Algorithms.PerFedAvg.trainPerFedAvg import PerFedAvg
 from Algorithms.pFedMe.trainpFedMe import pFedMe
+from Algorithms.CriticalFL.trainCriticalFL import CriticalFL
 from Algorithms.pFedBreD.pFedBreD_ns.pFedBreD_ns_lg.trainpFedBreD_ns_lg import pFedBreD_ns_lg
 from Algorithms.pFedBreD.pFedBreD_ns.pFedBreD_ns_mh.trainpFedBreD_ns_mh import pFedBreD_ns_mh
 from Algorithms.pFedBreD.pFedBreD_ns.pFedBreD_ns_meg.trainpFedBreD_ns_meg import pFedBreD_ns_meg
@@ -118,6 +119,7 @@ def main(*args, **kwargs):
         'FedAvg': FedAvg
         , 'PerFedAvg': PerFedAvg
         , 'pFedMe': pFedMe
+        , 'CriticalFL': CriticalFL  # Add this line
         , 'pFedBreD_ns_lg': pFedBreD_ns_lg
         # , 'pFedBreD_ns_fm': pFedBreD_ns_fm
         # , 'pFedBreD_ns_fmd': pFedBreD_ns_fmd
@@ -136,12 +138,12 @@ def main(*args, **kwargs):
     for t in range(times):
         hyperparams['times'] = t
         trainer = tClassList[name](device=device, name=name, model=model, dataset=dataset, hyperparams=hyperparams)
-        trainer.train()
+        trainer.train()  # 实验循环
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="fashion_mnist",
+    parser.add_argument("--dataset", type=str, default="mnist",
                         choices=["mnist", "femnist", "synthetic", "cifar10", "fashion_mnist", "sent140", "shakespeare"])
     parser.add_argument("--model_name", type=str, default="mclr"
                         , choices=["dnn", "mclr", "cnn", "lstm"])
@@ -149,18 +151,18 @@ if __name__ == "__main__":
                         , choices=["NLLLoss", "CrossEntropyLoss", "BCEWithLogitsLoss", "BCELoss"])
     parser.add_argument("--optimizer_name", type=str, default="SGD"
                         , choices=["SGD", "Adam", "Adagrad", "pFedMeOptimizer"])
-    parser.add_argument("--name", type=str, default="pFedBreD_ns_mh"
+    parser.add_argument("--name", type=str, default="CriticalFL"
                         , choices=["pFedMe", "pFedMe_ft", "PerFedAvg", "PerFedAvg_ft", "FedAvg", "FedAMP", "FedAMP_ft", "pFedBayes", "FedEM", "FedEM_ft", "pFedBreD_ns_fm", "pFedBreD_ns_fmd",
-                                   "pFedBreD_ns_lg", "pFedBreD_ns_mh", "pFedBreD_ns_meg", "pFedBreD_kl_fo", "FedHN", "FedPAC", "Fedfomo", "Ditto"])
+                                   "pFedBreD_ns_lg", "pFedBreD_ns_mh", "pFedBreD_ns_meg", "pFedBreD_kl_fo", "FedHN", "FedPAC", "Fedfomo", "Ditto", "CriticalFL"])
     parser.add_argument("--batch_size", type=int, default=20
                         , help="Batch size")
-    parser.add_argument("--learning_rate", type=float, default=1e-2
+    parser.add_argument("--learning_rate", type=float, default=5e-2
                         , help="Local learning rate")
     parser.add_argument("--beta", type=float, default=1.0
                         , help="Average moving")
     parser.add_argument("--lamda", type=float, default=15
                         , help="Regularization term")
-    parser.add_argument("--total_epochs", type=int, default=1
+    parser.add_argument("--total_epochs", type=int, default=200
                         , help="Total global iteration")
     parser.add_argument("--local_epochs", type=int, default=20
                         , help="Local iteration between aggregation")
@@ -178,6 +180,16 @@ if __name__ == "__main__":
                         , help="Extra hyperparam")
     parser.add_argument("--tau", type=float, default=1e-2
                         , help="Extra hyperparam")
+#     added
+    parser.add_argument("--initial_clients", type=int, default=20,
+                    help="Number of clients at t=0")
+    parser.add_argument("--min_clients", type=int, default=10,
+                        help="Minimum number of clients after halving")
+    parser.add_argument("--delta", type=float, default=0.05,
+                        help="Threshold for CLP condition")
+    parser.add_argument("--mask_percentage", type=float, default=0.1,
+                    help="Percentage of parameters to keep in mask")
+
     args = parser.parse_args()
 
     kwargs = {
@@ -199,6 +211,12 @@ if __name__ == "__main__":
         , 'times': args.times
         , 'eta': args.eta
         , 'tau': args.tau
+#         added
+        , 'initial_clients': args.initial_clients
+        , 'min_clients': args.min_clients
+        , 'delta': args.delta
+        , 'mask_percentage': args.mask_percentage
+
     }
 
     print("=" * 80)
@@ -207,3 +225,8 @@ if __name__ == "__main__":
     print("=" * 80)
 
     main(**kwargs)
+
+
+# test romote connection
+# success
+# is this true?

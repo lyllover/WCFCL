@@ -26,6 +26,14 @@ class lFedAvg(lbase):
 
     def gen_optimizer(self):
         return get_optimizer(self.optimizer_name)(self.model.parameters(), lr=self.learning_rate)
+    
+    def clone_model_parameters(self, source_params, target_params):
+        """
+        Copies the parameters from one iterable (source_params) to another (target_params)
+        by updating their .data attribute.
+        """
+        for source_p, target_p in zip(source_params, target_params):
+            target_p.data.copy_(source_p.data)
 
     def train(self):
         LOSS = 0

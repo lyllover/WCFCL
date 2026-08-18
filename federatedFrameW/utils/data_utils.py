@@ -80,10 +80,11 @@ def get_batch_sample(data, batch_size):
 
 
 def read_cifa_data():
+    data_root = '/root/autodl-tmp/data'
     transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))])
 
-    trainset = torchvision.datasets.CIFAR10(root='./data', train=True, download=True, transform=transform)
-    testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
+    trainset = torchvision.datasets.CIFAR10(root=data_root, train=True, download=True, transform=transform)
+    testset = torchvision.datasets.CIFAR10(root=data_root, train=False, download=True, transform=transform)
     trainloader = torch.utils.data.DataLoader(trainset, batch_size=len(trainset.data), shuffle=False)
     testloader = torch.utils.data.DataLoader(testset, batch_size=len(testset.data), shuffle=False)
 
@@ -97,8 +98,11 @@ def read_cifa_data():
     NUM_USERS = 20  # should be muitiple of 10
     NUM_LABELS = 3
     # Setup directory for train/test data
-    train_path = './data/train/cifa_train_100.json'
-    test_path = './data/test/cifa_test_100.json'
+#     0930---------------------------
+    # train_path = './data/train/cifa_train_100.json'
+    # test_path = './data/test/cifa_test_100.json'
+    train_path = os.path.join(data_root, 'train/cifa_train_100.json')
+    test_path = os.path.join(data_root, 'test/cifa_test_100.json')
     dir_path = os.path.dirname(train_path)
     if not os.path.exists(dir_path):
         os.makedirs(dir_path)
@@ -198,7 +202,7 @@ def read_cifa_data():
     return train_data['users'], _, train_data['user_data'], test_data['user_data']
 
 
-def read_data(dataset, root=''):
+def read_data(dataset, root='/root/autodl-tmp/'): 
     '''parses data in given train and test data directories
     assumes:
     - the data in the input directories are .json files with

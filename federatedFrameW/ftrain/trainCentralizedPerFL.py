@@ -57,14 +57,15 @@ class CentralizedPerFL(CentralizedFL):
                         & (len(fg.rs_train_loss_per) != 0)
                         & (len(fg.rs_test_loss_per) != 0)):
                     print("results/" + '{}.h5'.format('[' + str(fn.id) + '-' + str(fg.id) + ']' + file_name))
-                    # with h5py.File(
-                    #         "results/" + '{}.h5'.format('[' + str(fn.id) + '-' + str(fg.id) + ']' + file_name),
-                    #         'w') as hf:
-                    #     hf.create_dataset('rs_glob_acc', data=fg.rs_glob_acc_per)
-                    #     hf.create_dataset('rs_train_acc', data=fg.rs_train_acc_per)
-                    #     hf.create_dataset('rs_train_loss', data=fg.rs_train_loss_per)
-                    #     hf.create_dataset('rs_test_loss', data=fg.rs_test_loss_per)
-                    #     hf.close()
+                    #                     --------------此处保存文件lyl---------------------
+                    with h5py.File(
+                            "results/" + '{}.h5'.format('[' + str(fn.id) + '-' + str(fg.id) + ']' + file_name),
+                            'w') as hf:
+                        hf.create_dataset('rs_glob_acc', data=fg.rs_glob_acc_per)
+                        hf.create_dataset('rs_train_acc', data=fg.rs_train_acc_per)
+                        hf.create_dataset('rs_train_loss', data=fg.rs_train_loss_per)
+                        hf.create_dataset('rs_test_loss', data=fg.rs_test_loss_per)
+                        hf.close()
 
                     for fl in fg.candidate_locals:
                         fl.save_mdl2p(fn.id, fg.id, self.res_file_name())

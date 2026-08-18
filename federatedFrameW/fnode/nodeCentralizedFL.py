@@ -45,7 +45,20 @@ class nCentralizedFL(nbase):
 
     def aggregate_global(self):
         for fg in self.fglobals:
-            fg.aggregate_parameters(beta=self.beta)
+        # 针对 CriticalFL 使用特殊聚合
+            from Algorithms.CriticalFL.globalCriticalFL import gCriticalFL
+            if isinstance(fg, gCriticalFL):
+                local_models_and_masks = []
+                for fl in fg.candidate_locals:  # 或者 fg.sampled_locals，根据你的聚合逻辑
+                    local_params = list(fl.model.parameters())
+                    local_mask = fl.calculate_mask()
+                    datasize = fl.train_samples
+                    local_models_and_masks.append((local_params, local_mask, datasize))
+
+                fg.aggregate_parameters(local_models_and_masks)
+            else:
+                # 其他算法保持原调用
+                fg.aggregate_parameters(beta=self.beta)
 
     def eval_global(self):
         res = []

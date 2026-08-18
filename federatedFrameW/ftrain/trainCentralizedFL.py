@@ -107,13 +107,14 @@ class CentralizedFL(tbase):
                         & (len(fg.rs_train_loss) != 0)
                         & (len(fg.rs_test_loss) != 0)):
                     print("results/" + '{}.h5'.format('[' + str(fn.id) + '-' + str(fg.id) + ']' + file_name))
-                    # with h5py.File("results/" + '{}.h5'.format('[' + str(fn.id) + '-' + str(fg.id) + ']' + file_name),
-                    #                'w') as hf:
-                    #     hf.create_dataset('rs_glob_acc', data=fg.rs_glob_acc)
-                    #     hf.create_dataset('rs_train_acc', data=fg.rs_train_acc)
-                    #     hf.create_dataset('rs_train_loss', data=fg.rs_train_loss)
-                    #     hf.create_dataset('rs_test_loss', data=fg.rs_test_loss)
-                    #     hf.close()
+#                     --------------此处保存文件lyl---------------------
+                    with h5py.File("results/" + '{}.h5'.format('[' + str(fn.id) + '-' + str(fg.id) + ']' + file_name),
+                                   'w') as hf:
+                        hf.create_dataset('rs_glob_acc', data=fg.rs_glob_acc)
+                        hf.create_dataset('rs_train_acc', data=fg.rs_train_acc)
+                        hf.create_dataset('rs_train_loss', data=fg.rs_train_loss)
+                        hf.create_dataset('rs_test_loss', data=fg.rs_test_loss)
+                        hf.close()
 
                     fg.save_mdl2p(fn.id, self.res_file_name())
 
